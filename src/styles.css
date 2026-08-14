@@ -1,0 +1,139 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-progress: var(--status-progress);
+  --color-status-progress-bg: var(--status-progress-bg);
+  --color-status-approval: var(--status-approval);
+  --color-status-approval-bg: var(--status-approval-bg);
+  --color-status-approved: var(--status-approved);
+  --color-status-approved-bg: var(--status-approved-bg);
+  --color-status-done: var(--status-done);
+  --color-status-done-bg: var(--status-done-bg);
+  --color-status-delayed: var(--status-delayed);
+  --color-status-delayed-bg: var(--status-delayed-bg);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-bg: var(--status-cancelled-bg);
+  --font-sans: "Inter var", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-soft: 0 1px 2px oklch(0.2 0.03 265 / 0.04), 0 6px 20px -12px oklch(0.2 0.03 265 / 0.14);
+  --shadow-panel: -18px 0 48px -24px oklch(0.2 0.03 265 / 0.28);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.988 0.002 265);
+  --foreground: oklch(0.235 0.017 264);
+  --surface: oklch(1 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.235 0.017 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.235 0.017 264);
+  --primary: oklch(0.52 0.19 283);
+  --primary-foreground: oklch(0.99 0.002 265);
+  --primary-soft: oklch(0.955 0.02 285);
+  --secondary: oklch(0.968 0.004 265);
+  --secondary-foreground: oklch(0.3 0.02 264);
+  --muted: oklch(0.97 0.003 265);
+  --muted-foreground: oklch(0.556 0.017 264);
+  --accent: oklch(0.965 0.012 285);
+  --accent-foreground: oklch(0.42 0.16 283);
+  --destructive: oklch(0.58 0.2 25);
+  --destructive-foreground: oklch(0.99 0.002 265);
+  --border: oklch(0.925 0.005 265);
+  --border-strong: oklch(0.88 0.007 265);
+  --input: oklch(0.915 0.006 265);
+  --ring: oklch(0.52 0.19 283);
+
+  --status-pending: oklch(0.55 0.13 75);
+  --status-pending-bg: oklch(0.965 0.035 85);
+  --status-progress: oklch(0.52 0.14 250);
+  --status-progress-bg: oklch(0.962 0.025 250);
+  --status-approval: oklch(0.52 0.16 300);
+  --status-approval-bg: oklch(0.962 0.025 300);
+  --status-approved: oklch(0.5 0.1 195);
+  --status-approved-bg: oklch(0.96 0.025 195);
+  --status-done: oklch(0.5 0.12 155);
+  --status-done-bg: oklch(0.962 0.03 158);
+  --status-delayed: oklch(0.55 0.18 30);
+  --status-delayed-bg: oklch(0.965 0.03 35);
+  --status-cancelled: oklch(0.52 0.01 265);
+  --status-cancelled-bg: oklch(0.958 0.003 265);
+}
+
+.dark {
+  --background: oklch(0.19 0.015 264);
+  --foreground: oklch(0.97 0.003 265);
+  --surface: oklch(0.23 0.017 264);
+  --card: oklch(0.23 0.017 264);
+  --card-foreground: oklch(0.97 0.003 265);
+  --popover: oklch(0.23 0.017 264);
+  --popover-foreground: oklch(0.97 0.003 265);
+  --primary: oklch(0.66 0.16 285);
+  --primary-foreground: oklch(0.18 0.015 264);
+  --primary-soft: oklch(0.3 0.05 285);
+  --secondary: oklch(0.28 0.02 264);
+  --secondary-foreground: oklch(0.96 0.003 265);
+  --muted: oklch(0.28 0.02 264);
+  --muted-foreground: oklch(0.72 0.015 264);
+  --accent: oklch(0.3 0.04 285);
+  --accent-foreground: oklch(0.9 0.05 285);
+  --border: oklch(1 0 0 / 10%);
+  --border-strong: oklch(1 0 0 / 16%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.66 0.16 285);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+@utility panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
