@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Content Hub Pro
 
 Build a complete, production-quality frontend for a client-facing Content Management Portal.
@@ -1054,3 +1055,6 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+=======
+# Content-Management-System
+>>>>>>> 8a0fd0f163822269dd68d527a5056fc950838a2c
