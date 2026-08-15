@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import {
   Ban,
@@ -10,18 +7,13 @@ import {
   Pencil,
   Trash2,
   X,
+  Instagram,
 } from "lucide-react";
 
 import { toast } from "sonner";
 
-import StatusBadge
-  from "@/components/StatusBadge";
-
-import PlatformTag
-  from "@/components/PlatformTag";
-
-import { useApp }
-  from "@/store/AppProvider";
+import StatusBadge from "@/components/StatusBadge";
+import { useApp } from "@/store/AppProvider";
 
 import {
   CONTENT_TYPES,
@@ -34,26 +26,24 @@ import {
   formatLong,
 } from "@/lib/contentUtils";
 
-import { cn }
-  from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
+
+// =====================================================
+// FIELD STYLE
+// =====================================================
 
 const fieldClass =
   "h-10 w-full rounded-lg border border-input bg-surface px-3 text-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/20";
 
 
 // =====================================================
-// FIELD
+// FIELD COMPONENT
 // =====================================================
 
-function Field({
-  label,
-  children,
-}) {
-
+function Field({ label, children }) {
   return (
     <div className="border-b border-border py-4 last:border-0">
-
       <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
         {label}
       </p>
@@ -61,7 +51,6 @@ function Field({
       <div className="mt-1.5 text-sm">
         {children}
       </div>
-
     </div>
   );
 }
@@ -71,20 +60,14 @@ function Field({
 // LINK BUTTON
 // =====================================================
 
-function LinkButton({
-  href,
-  label,
-}) {
-
+function LinkButton({ href, label }) {
   if (!href) {
-
     return (
       <span className="text-sm text-muted-foreground">
         Not added yet
       </span>
     );
   }
-
 
   return (
     <a
@@ -93,12 +76,204 @@ function LinkButton({
       rel="noreferrer"
       className="inline-flex items-center gap-1.5 rounded-lg border border-input px-3 py-1.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary-soft"
     >
-
       {label}
 
       <ExternalLink className="size-3.5" />
-
     </a>
+  );
+}
+
+
+// =====================================================
+// GET CONTENT ID
+// =====================================================
+
+function getContentId(item) {
+  if (!item) {
+    return "";
+  }
+
+  return (
+    item.id ||
+    item.contentId ||
+    item.contentID ||
+    item.ID ||
+    item["Content ID"] ||
+    item["ContentID"] ||
+    ""
+  );
+}
+
+
+// =====================================================
+// NORMALIZE INSTAGRAM URL
+// =====================================================
+
+function normalizeInstagramUrl(url) {
+  if (!url) {
+    return "";
+  }
+
+  return String(url).trim();
+}
+
+
+// =====================================================
+// INSTAGRAM EMBED URL
+// =====================================================
+
+function getInstagramEmbedUrl(url) {
+  const cleanUrl = normalizeInstagramUrl(url);
+
+  if (!cleanUrl) {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(cleanUrl);
+
+    const host =
+      parsed.hostname.toLowerCase();
+
+    const allowedHosts = [
+      "instagram.com",
+      "www.instagram.com",
+    ];
+
+    if (!allowedHosts.includes(host)) {
+      return null;
+    }
+
+    const parts = parsed.pathname
+      .split("/")
+      .filter(Boolean);
+
+    if (parts.length < 2) {
+      return null;
+    }
+
+    const type =
+      parts[0].toLowerCase();
+
+    const shortcode =
+      parts[1];
+
+    if (
+      type !== "p" &&
+      type !== "reel" &&
+      type !== "tv"
+    ) {
+      return null;
+    }
+
+    return `https://www.instagram.com/${type}/${shortcode}/embed/`;
+  } catch {
+    return null;
+  }
+}
+
+
+// =====================================================
+// INSTAGRAM PREVIEW
+// =====================================================
+
+function InstagramPreview({
+  url,
+  content,
+}) {
+  const cleanUrl =
+    normalizeInstagramUrl(url);
+
+  const embedUrl =
+    getInstagramEmbedUrl(cleanUrl);
+
+
+  // ===================================================
+  // NO PUBLISHED LINK
+  // ===================================================
+
+  if (!cleanUrl) {
+    return (
+      <div className="rounded-xl border border-border bg-muted/30 p-6 text-center">
+
+        <Instagram className="mx-auto size-8 text-muted-foreground" />
+
+        <p className="mt-3 text-sm font-medium">
+          Not published yet
+        </p>
+
+        <p className="mt-1 text-xs text-muted-foreground">
+          Add the published Instagram link to see the preview.
+        </p>
+
+      </div>
+    );
+  }
+
+
+  // ===================================================
+  // LINK EXISTS BUT CANNOT BE EMBEDDED
+  // ===================================================
+
+  if (!embedUrl) {
+    return (
+      <div className="rounded-xl border border-border bg-muted/30 p-5 text-center">
+
+        <Instagram className="mx-auto size-7 text-muted-foreground" />
+
+        <p className="mt-2 text-sm font-medium">
+          Preview not available
+        </p>
+
+        <p className="mt-1 text-xs text-muted-foreground">
+          This Instagram URL cannot be embedded.
+        </p>
+
+        <div className="mt-3">
+          <LinkButton
+            href={cleanUrl}
+            label="Open on Instagram"
+          />
+        </div>
+
+      </div>
+    );
+  }
+
+
+  // ===================================================
+  // PUBLISHED INSTAGRAM CONTENT
+  // ===================================================
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-white">
+
+      <iframe
+        title={`Instagram preview - ${
+          content || "Published content"
+        }`}
+        src={embedUrl}
+        className="h-[520px] w-full border-0"
+        loading="lazy"
+        allowFullScreen
+      />
+
+      <div className="border-t border-border p-3">
+
+        <a
+          href={cleanUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-foreground hover:underline"
+        >
+          Open on Instagram
+
+          <ExternalLink className="size-3.5" />
+        </a>
+
+      </div>
+
+    </div>
   );
 }
 
@@ -118,6 +293,10 @@ export default function ContentDrawer() {
   } = useApp();
 
 
+  // ===================================================
+  // STATE
+  // ===================================================
+
   const [editing, setEditing] =
     useState(false);
 
@@ -131,17 +310,21 @@ export default function ContentDrawer() {
     useState(false);
 
 
+  // ===================================================
+  // READ ONLY
+  // ===================================================
+
   const readOnly =
-    user.role === "Client";
+    user?.role === "Client";
 
 
   const open =
     Boolean(peekItem);
 
 
-  // =====================================================
+  // ===================================================
   // RESET WHEN ITEM CHANGES
-  // =====================================================
+  // ===================================================
 
   useEffect(() => {
 
@@ -156,114 +339,223 @@ export default function ContentDrawer() {
   }, [peekItem]);
 
 
-  // =====================================================
-  // ESCAPE
-  // =====================================================
+  // ===================================================
+  // ESCAPE KEY
+  // ===================================================
 
   useEffect(() => {
 
-    const onKey =
-      (event) => {
+    const handleEscape = (event) => {
 
-        if (
-          event.key === "Escape"
-        ) {
-          closePeek();
-        }
-      };
+      if (event.key === "Escape") {
+        closePeek();
+      }
 
+    };
 
     window.addEventListener(
       "keydown",
-      onKey
+      handleEscape
     );
 
+    return () => {
 
-    return () =>
       window.removeEventListener(
         "keydown",
-        onKey
+        handleEscape
       );
+
+    };
 
   }, [closePeek]);
 
 
-  // =====================================================
-  // SAVE / UPDATE
-  // =====================================================
+  // ===================================================
+  // UPDATE FIELD
+  // ===================================================
 
-  const save =
-    async () => {
+  const updateDraft = (
+    field,
+    value
+  ) => {
 
-      if (!peekItem || !draft) {
-        return;
+    setDraft((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+
+  };
+
+
+  // ===================================================
+  // SAVE / UPDATE CONTENT
+  // ===================================================
+
+  const save = async () => {
+
+    if (!peekItem || !draft) {
+
+      toast.error(
+        "No content selected"
+      );
+
+      return;
+    }
+
+
+    // Resolve ID from every possible field name.
+
+    const contentId =
+      getContentId(peekItem) ||
+      getContentId(draft);
+
+
+    console.log(
+      "Updating content:",
+      {
+        contentId,
+        peekItem,
+        draft,
       }
+    );
 
 
-      setSaving(true);
+    if (!contentId) {
+
+      toast.error(
+        "Content ID is missing"
+      );
+
+      console.error(
+        "Content ID missing:",
+        {
+          peekItem,
+          draft,
+        }
+      );
+
+      return;
+    }
 
 
-      try {
+    setSaving(true);
 
+
+    try {
+
+      const updateData = {
+
+        // ==========================================
+        // NEW VALUES
+        // ==========================================
+
+        content:
+          draft.content ?? "",
+
+        platform:
+          draft.platform ?? "",
+
+        type:
+          draft.type ?? "",
+
+        plannedDate:
+          draft.plannedDate ?? "",
+
+        status:
+          draft.status ?? "Pending",
+
+        creativeLink:
+          draft.creativeLink ?? "",
+
+        publishedLink:
+          draft.publishedLink ?? "",
+
+        remarks:
+          draft.remarks ?? "",
+
+
+        // ==========================================
+        // OLD VALUES
+        // Used to locate the correct row
+        // ==========================================
+
+        oldContent:
+          peekItem.content ?? "",
+
+        oldPlatform:
+          peekItem.platform ?? "",
+
+        oldType:
+          peekItem.type ?? "",
+
+        oldPlannedDate:
+          peekItem.plannedDate ?? "",
+
+
+        // ==========================================
+        // ID
+        // ==========================================
+
+        id: contentId,
+
+        contentId: contentId,
+      };
+
+
+      console.log(
+        "Sending update:",
+        updateData
+      );
+
+
+      // Keep existing editContent signature.
+
+      const updated =
         await editContent(
-          peekItem.id,
-          {
-            content:
-              draft.content,
-
-            platform:
-              draft.platform,
-
-            type:
-              draft.type,
-
-            plannedDate:
-              draft.plannedDate,
-
-            status:
-              draft.status,
-
-            creativeLink:
-              draft.creativeLink,
-
-            publishedLink:
-              draft.publishedLink,
-
-            remarks:
-              draft.remarks,
-          }
+          contentId,
+          updateData
         );
 
 
-        setEditing(false);
+      // Update local drawer immediately.
+
+      setDraft((prev) => ({
+        ...prev,
+        ...(updated || updateData),
+        id: contentId,
+      }));
 
 
-        toast.success(
-          "Content updated"
-        );
+      setEditing(false);
 
-      } catch (error) {
+      toast.success(
+        "Content updated"
+      );
 
-        console.error(
-          "Update error:",
-          error
-        );
+    } catch (error) {
+
+      console.error(
+        "Update error:",
+        error
+      );
+
+      toast.error(
+        error?.message ||
+        "Failed to update content"
+      );
+
+    } finally {
+
+      setSaving(false);
+
+    }
+
+  };
 
 
-        toast.error(
-          "Failed to update content"
-        );
-
-      } finally {
-
-        setSaving(false);
-      }
-    };
-
-
-  // =====================================================
+  // ===================================================
   // CANCEL CONTENT
-  // =====================================================
+  // ===================================================
 
   const cancelContent =
     async () => {
@@ -273,13 +565,43 @@ export default function ContentDrawer() {
       }
 
 
+      const contentId =
+        getContentId(peekItem);
+
+
+      if (!contentId) {
+
+        toast.error(
+          "Content ID is missing"
+        );
+
+        return;
+      }
+
+
       try {
 
         await editContent(
-          peekItem.id,
+          contentId,
           {
             status:
               "Cancelled",
+
+            oldContent:
+              peekItem.content,
+
+            oldPlatform:
+              peekItem.platform,
+
+            oldType:
+              peekItem.type,
+
+            oldPlannedDate:
+              peekItem.plannedDate,
+
+            id: contentId,
+
+            contentId: contentId,
           }
         );
 
@@ -298,22 +620,38 @@ export default function ContentDrawer() {
           error
         );
 
-
         toast.error(
+          error?.message ||
           "Failed to cancel content"
         );
+
       }
+
     };
 
 
-  // =====================================================
-  // DELETE CONTENT
-  // =====================================================
+  // ===================================================
+  // DELETE
+  // ===================================================
 
   const handleDelete =
     async () => {
 
       if (!peekItem) {
+        return;
+      }
+
+
+      const contentId =
+        getContentId(peekItem);
+
+
+      if (!contentId) {
+
+        toast.error(
+          "Content ID is missing"
+        );
+
         return;
       }
 
@@ -334,18 +672,8 @@ export default function ContentDrawer() {
 
       try {
 
-        /*
-         * IMPORTANT:
-         * Send both ID and complete item.
-         *
-         * ID handles new records.
-         * Complete item allows the backend
-         * to find old records whose frontend
-         * ID was different.
-         */
-
         await deleteContent(
-          peekItem.id,
+          contentId,
           peekItem
         );
 
@@ -354,6 +682,9 @@ export default function ContentDrawer() {
           "Content deleted permanently"
         );
 
+
+        closePeek();
+
       } catch (error) {
 
         console.error(
@@ -361,37 +692,34 @@ export default function ContentDrawer() {
           error
         );
 
-
         toast.error(
-          error.message ||
+          error?.message ||
           "Failed to delete content"
         );
 
       } finally {
 
         setDeleting(false);
+
       }
+
     };
 
 
-  // =====================================================
+  // ===================================================
   // UI
-  // =====================================================
+  // ===================================================
 
   return (
-
     <div
       className={cn(
         "fixed inset-0 z-50",
-
         open
           ? "pointer-events-auto"
           : "pointer-events-none"
       )}
-
       aria-hidden={!open}
     >
-
 
       {/* BACKDROP */}
 
@@ -399,7 +727,6 @@ export default function ContentDrawer() {
         onClick={closePeek}
         className={cn(
           "absolute inset-0 bg-foreground/25 transition-opacity duration-200",
-
           open
             ? "opacity-100"
             : "opacity-0"
@@ -413,16 +740,13 @@ export default function ContentDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Content Details"
-
         className={cn(
           "absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-panel transition-transform duration-300 ease-out sm:max-w-md",
-
           open
             ? "translate-x-0"
             : "translate-x-full"
         )}
       >
-
 
         {peekItem && draft ? (
 
@@ -439,7 +763,7 @@ export default function ContentDrawer() {
                 </h2>
 
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {peekItem.id}
+                  {getContentId(peekItem)}
                 </p>
 
               </div>
@@ -451,15 +775,13 @@ export default function ContentDrawer() {
                 aria-label="Close details"
                 className="grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-
                 <X className="size-4" />
-
               </button>
 
             </div>
 
 
-            {/* CONTENT */}
+            {/* BODY */}
 
             <div className="flex-1 overflow-y-auto px-5 pb-6">
 
@@ -472,20 +794,20 @@ export default function ContentDrawer() {
 
                   <input
                     className={fieldClass}
-                    value={draft.content}
-
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        content:
-                          e.target.value,
-                      })
+                    value={
+                      draft.content || ""
+                    }
+                    onChange={(event) =>
+                      updateDraft(
+                        "content",
+                        event.target.value
+                      )
                     }
                   />
 
                 ) : (
 
-                  <p className="text-base font-semibold tracking-tight">
+                  <p className="font-medium text-foreground">
                     {peekItem.content}
                   </p>
 
@@ -496,8 +818,9 @@ export default function ContentDrawer() {
 
               {/* PLATFORM + TYPE */}
 
-              <div className="grid grid-cols-2 gap-x-5">
+              <div className="grid grid-cols-2 gap-4">
 
+                {/* PLATFORM */}
 
                 <Field label="Platform">
 
@@ -505,27 +828,25 @@ export default function ContentDrawer() {
 
                     <select
                       className={fieldClass}
-                      value={draft.platform}
-
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          platform:
-                            e.target.value,
-                        })
+                      value={
+                        draft.platform || ""
+                      }
+                      onChange={(event) =>
+                        updateDraft(
+                          "platform",
+                          event.target.value
+                        )
                       }
                     >
 
                       {PLATFORMS.map(
                         (option) => (
-
                           <option
                             key={option}
                             value={option}
                           >
                             {option}
                           </option>
-
                         )
                       )}
 
@@ -533,16 +854,17 @@ export default function ContentDrawer() {
 
                   ) : (
 
-                    <PlatformTag
-                      platform={
-                        peekItem.platform
-                      }
-                    />
+                    <p>
+                      {peekItem.platform ||
+                        "Not specified"}
+                    </p>
 
                   )}
 
                 </Field>
 
+
+                {/* TYPE */}
 
                 <Field label="Type">
 
@@ -550,27 +872,25 @@ export default function ContentDrawer() {
 
                     <select
                       className={fieldClass}
-                      value={draft.type}
-
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          type:
-                            e.target.value,
-                        })
+                      value={
+                        draft.type || ""
+                      }
+                      onChange={(event) =>
+                        updateDraft(
+                          "type",
+                          event.target.value
+                        )
                       }
                     >
 
                       {CONTENT_TYPES.map(
                         (option) => (
-
                           <option
                             key={option}
                             value={option}
                           >
                             {option}
                           </option>
-
                         )
                       )}
 
@@ -578,14 +898,23 @@ export default function ContentDrawer() {
 
                   ) : (
 
-                    peekItem.type
+                    <p>
+                      {peekItem.type ||
+                        "Not specified"}
+                    </p>
 
                   )}
 
                 </Field>
 
+              </div>
 
-                {/* PLANNED DATE */}
+
+              {/* DATE + STATUS */}
+
+              <div className="grid grid-cols-2 gap-4">
+
+                {/* DATE */}
 
                 <Field label="Planned Date">
 
@@ -595,23 +924,23 @@ export default function ContentDrawer() {
                       type="date"
                       className={fieldClass}
                       value={
-                        draft.plannedDate
+                        draft.plannedDate || ""
                       }
-
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          plannedDate:
-                            e.target.value,
-                        })
+                      onChange={(event) =>
+                        updateDraft(
+                          "plannedDate",
+                          event.target.value
+                        )
                       }
                     />
 
                   ) : (
 
-                    formatLong(
-                      peekItem.plannedDate
-                    )
+                    <p>
+                      {formatLong(
+                        peekItem.plannedDate
+                      )}
+                    </p>
 
                   )}
 
@@ -626,27 +955,25 @@ export default function ContentDrawer() {
 
                     <select
                       className={fieldClass}
-                      value={draft.status}
-
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          status:
-                            e.target.value,
-                        })
+                      value={
+                        draft.status || ""
+                      }
+                      onChange={(event) =>
+                        updateDraft(
+                          "status",
+                          event.target.value
+                        )
                       }
                     >
 
                       {STATUSES.map(
                         (option) => (
-
                           <option
                             key={option}
                             value={option}
                           >
                             {option}
                           </option>
-
                         )
                       )}
 
@@ -679,15 +1006,13 @@ export default function ContentDrawer() {
                     className={fieldClass}
                     placeholder="https://"
                     value={
-                      draft.creativeLink
+                      draft.creativeLink || ""
                     }
-
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        creativeLink:
-                          e.target.value,
-                      })
+                    onChange={(event) =>
+                      updateDraft(
+                        "creativeLink",
+                        event.target.value
+                      )
                     }
                   />
 
@@ -713,17 +1038,15 @@ export default function ContentDrawer() {
 
                   <input
                     className={fieldClass}
-                    placeholder="https://"
+                    placeholder="https://www.instagram.com/p/..."
                     value={
-                      draft.publishedLink
+                      draft.publishedLink || ""
                     }
-
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        publishedLink:
-                          e.target.value,
-                      })
+                    onChange={(event) =>
+                      updateDraft(
+                        "publishedLink",
+                        event.target.value
+                      )
                     }
                   />
 
@@ -741,6 +1064,30 @@ export default function ContentDrawer() {
               </Field>
 
 
+              {/* PUBLISHED PREVIEW */}
+
+              {!editing &&
+                String(
+                  peekItem.platform || ""
+                ).toLowerCase() ===
+                  "instagram" && (
+
+                  <Field label="Published Preview">
+
+                    <InstagramPreview
+                      url={
+                        peekItem.publishedLink
+                      }
+                      content={
+                        peekItem.content
+                      }
+                    />
+
+                  </Field>
+
+                )}
+
+
               {/* REMARKS */}
 
               <Field label="Remarks">
@@ -750,29 +1097,22 @@ export default function ContentDrawer() {
                   <textarea
                     rows={3}
                     className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/20"
-
                     value={
-                      draft.remarks
+                      draft.remarks || ""
                     }
-
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        remarks:
-                          e.target.value,
-                      })
+                    onChange={(event) =>
+                      updateDraft(
+                        "remarks",
+                        event.target.value
+                      )
                     }
                   />
 
                 ) : (
 
                   <p className="text-muted-foreground">
-
-                    {
-                      peekItem.remarks ||
-                      "No remarks added."
-                    }
-
+                    {peekItem.remarks ||
+                      "No remarks added."}
                   </p>
 
                 )}
@@ -785,11 +1125,9 @@ export default function ContentDrawer() {
               <Field label="Last Updated">
 
                 <span className="text-muted-foreground">
-
                   {formatLong(
                     peekItem.lastUpdated
                   )}
-
                 </span>
 
               </Field>
@@ -800,7 +1138,6 @@ export default function ContentDrawer() {
             {/* FOOTER */}
 
             <div className="flex items-center gap-2 border-t border-border px-5 py-4">
-
 
               {/* CLIENT */}
 
@@ -820,13 +1157,12 @@ export default function ContentDrawer() {
                     type="button"
                     onClick={save}
                     disabled={saving}
-
                     className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
                   >
 
-                    {saving ? (
+                    {saving && (
                       <Loader2 className="size-4 animate-spin" />
-                    ) : null}
+                    )}
 
                     Save changes
 
@@ -837,7 +1173,6 @@ export default function ContentDrawer() {
 
                   <button
                     type="button"
-
                     onClick={() => {
 
                       setDraft({
@@ -847,8 +1182,8 @@ export default function ContentDrawer() {
                       setEditing(false);
 
                     }}
-
-                    className="inline-flex h-10 items-center justify-center rounded-lg border border-input px-4 text-sm font-medium transition-colors hover:bg-muted"
+                    disabled={saving}
+                    className="inline-flex h-10 items-center justify-center rounded-lg border border-input px-4 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -863,11 +1198,9 @@ export default function ContentDrawer() {
 
                   <button
                     type="button"
-
                     onClick={() =>
                       setEditing(true)
                     }
-
                     className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                   >
 
@@ -882,16 +1215,14 @@ export default function ContentDrawer() {
 
                   <button
                     type="button"
-
                     onClick={
                       cancelContent
                     }
-
                     disabled={
                       peekItem.status ===
-                      "Cancelled"
+                        "Cancelled" ||
+                      deleting
                     }
-
                     className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-input px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive disabled:pointer-events-none disabled:opacity-40"
                   >
 
@@ -906,28 +1237,20 @@ export default function ContentDrawer() {
 
                   <button
                     type="button"
-
                     onClick={
                       handleDelete
                     }
-
                     disabled={
                       deleting
                     }
-
                     title="Delete permanently"
-
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-destructive/30 px-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:pointer-events-none disabled:opacity-50"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-destructive/30 px-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                   >
 
                     {deleting ? (
-
                       <Loader2 className="size-4 animate-spin" />
-
                     ) : (
-
                       <Trash2 className="size-4" />
-
                     )}
 
                   </button>

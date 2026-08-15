@@ -28,6 +28,81 @@ export const API_BASE_URL =
 
 
 // =====================================================
+// ID NORMALIZER
+// =====================================================
+
+function normalizeId(item) {
+  if (!item) return "";
+
+  return (
+    item.id ??
+    item.ID ??
+    item.contentId ??
+    item.contentID ??
+    item["Content ID"] ??
+    item["CONTENT ID"] ??
+    ""
+  );
+}
+
+
+// =====================================================
+// NORMALIZE CONTENT ITEM
+// =====================================================
+
+function normalizeItem(item) {
+  if (!item) return item;
+
+  return {
+    ...item,
+
+    id: String(normalizeId(item) || "").trim(),
+
+    content:
+      item.content ??
+      item.Content ??
+      "",
+
+    platform:
+      item.platform ??
+      item.Platform ??
+      "",
+
+    type:
+      item.type ??
+      item.Type ??
+      item["Content Type"] ??
+      "",
+
+    plannedDate:
+      item.plannedDate ??
+      item["Planned Date"] ??
+      "",
+
+    status:
+      item.status ??
+      item.Status ??
+      "Pending",
+
+    creativeLink:
+      item.creativeLink ??
+      item["Creative / Content Link"] ??
+      "",
+
+    publishedLink:
+      item.publishedLink ??
+      item["Published Link"] ??
+      "",
+
+    remarks:
+      item.remarks ??
+      item.Remarks ??
+      "",
+  };
+}
+
+
+// =====================================================
 // GET ALL CONTENT
 // =====================================================
 
@@ -54,7 +129,11 @@ export async function getContent() {
     );
   }
 
-  return result.data;
+  const data = Array.isArray(result.data)
+    ? result.data
+    : [];
+
+  return data.map(normalizeItem);
 }
 
 
@@ -63,11 +142,15 @@ export async function getContent() {
 // =====================================================
 
 export async function getContentById(id) {
+  if (!id) return null;
+
   const items = await getContent();
 
   return (
     items.find(
-      (item) => item.id === id
+      (item) =>
+        String(item.id).trim() ===
+        String(id).trim()
     ) ?? null
   );
 }
@@ -87,15 +170,20 @@ export async function createContent(data) {
 
     id,
 
-    content: data.content || "",
+    content:
+      data.content || "",
 
-    platform: data.platform || "",
+    platform:
+      data.platform || "",
 
-    type: data.type || "",
+    type:
+      data.type || "",
 
-    plannedDate: data.plannedDate || "",
+    plannedDate:
+      data.plannedDate || "",
 
-    status: data.status || "Pending",
+    status:
+      data.status || "Pending",
 
     creativeLink:
       data.creativeLink ?? "",
@@ -108,29 +196,30 @@ export async function createContent(data) {
   };
 
   try {
-    // Send to Google Apps Script
     await postMutation(payload);
 
-    /*
-     * Google Apps Script has already completed the
-     * write when the POST request resolves.
-     *
-     * Fetch fresh data once so the UI gets the
-     * actual Google Sheet record.
-     */
+    // Small delay to allow Apps Script/Sheet write
+    await wait(250);
+
     const items = await getContent();
 
-    const created = items.find(
-      (item) => item.id === id
-    );
-
-    if (!created) {
-      throw new Error(
-        "Content was created but could not be verified in Google Sheet"
+    const created =
+      items.find(
+        (item) =>
+          String(item.id).trim() ===
+          String(id).trim()
       );
+
+    if (created) {
+      return created;
     }
 
-    return created;
+    // Return optimistic object if Sheet
+    // response is slightly delayed.
+    return normalizeItem({
+      ...payload,
+      id,
+    });
 
   } catch (error) {
     console.error(
@@ -152,18 +241,149 @@ export async function createContent(data) {
 
 export async function updateContent(
   id,
-  data
+  data = {}
 ) {
-  if (!id) {
+
+  /*
+   * Try every possible ID source.
+   */
+
+  let resolvedId =
+    id ||
+    data.id ||
+    data.ID ||
+    data.contentId ||
+    data.contentID ||
+    "";
+
+
+  /*
+   * If ID is still missing, try to find the
+   * existing record using OLD values.
+   *
+   * This is important for older Sheet records.
+   */
+
+  if (!resolvedId) {
+
+    try {
+
+      const items =
+        await getContent();
+
+      const oldContent =
+        String(
+          data.oldContent ??
+          data.content ??
+          ""
+        )
+          .trim()
+          .toLowerCase();
+
+      const oldPlatform =
+        String(
+          data.oldPlatform ??
+          data.platform ??
+          ""
+        )
+          .trim()
+          .toLowerCase();
+
+      const oldType =
+        String(
+          data.oldType ??
+          data.type ??
+          ""
+        )
+          .trim()
+          .toLowerCase();
+
+      const oldPlannedDate =
+        String(
+          data.oldPlannedDate ??
+          data.plannedDate ??
+          ""
+        )
+          .trim();
+
+
+      const match =
+        items.find(
+          (item) => {
+
+            const itemContent =
+              String(
+                item.content || ""
+              )
+                .trim()
+                .toLowerCase();
+
+            const itemPlatform =
+              String(
+                item.platform || ""
+              )
+                .trim()
+                .toLowerCase();
+
+            const itemType =
+              String(
+                item.type || ""
+              )
+                .trim()
+                .toLowerCase();
+
+            const itemDate =
+              String(
+                item.plannedDate || ""
+              )
+                .trim();
+
+
+            return (
+              itemContent === oldContent &&
+              itemPlatform === oldPlatform &&
+              itemType === oldType &&
+              itemDate === oldPlannedDate
+            );
+          }
+        );
+
+
+      if (match?.id) {
+        resolvedId = match.id;
+      }
+
+    } catch (error) {
+
+      console.warn(
+        "Could not resolve content ID:",
+        error
+      );
+    }
+  }
+
+
+  /*
+   * Only fail if we genuinely cannot identify
+   * the record.
+   */
+
+  if (!resolvedId) {
+
     throw new Error(
-      "Content ID is required"
+      "Content ID is missing"
     );
   }
 
+
   const payload = {
+
     action: "update",
 
-    id,
+    id: resolvedId,
+
+
+    // New values
 
     content:
       data.content ?? "",
@@ -188,57 +408,71 @@ export async function updateContent(
 
     remarks:
       data.remarks ?? "",
+
+
+    // Old values
+
+    oldContent:
+      data.oldContent ?? "",
+
+    oldPlatform:
+      data.oldPlatform ?? "",
+
+    oldType:
+      data.oldType ?? "",
+
+    oldPlannedDate:
+      data.oldPlannedDate ?? "",
   };
 
+
   try {
-    // Update Google Sheet
+
     await postMutation(payload);
 
-    /*
-     * Get fresh data from Google Sheet.
-     * This confirms that the update actually happened.
-     */
-    const items = await getContent();
-
-    // Normal case: ID matches
-    const updated = items.find(
-      (item) => item.id === id
-    );
-
-    if (updated) {
-      return updated;
-    }
 
     /*
-     * Safety fallback for old records whose ID may
-     * not match the frontend ID.
+     * Return immediately.
      *
-     * Backend itself also supports fallback matching.
+     * We don't wait for another GET because
+     * Apps Script POST uses no-cors.
      */
-    const fallback = items.find(
-      (item) =>
-        String(item.content || "").trim() ===
-          String(data.content || "").trim() &&
 
-        String(item.platform || "").trim() ===
-          String(data.platform || "").trim() &&
+    return normalizeItem({
+      id: resolvedId,
 
-        String(item.type || "").trim() ===
-          String(data.type || "").trim() &&
+      content:
+        payload.content,
 
-        String(item.plannedDate || "").trim() ===
-          String(data.plannedDate || "").trim()
-    );
+      platform:
+        payload.platform,
 
-    if (fallback) {
-      return fallback;
-    }
+      type:
+        payload.type,
 
-    throw new Error(
-      "Updated content could not be verified in Google Sheet"
-    );
+      plannedDate:
+        payload.plannedDate,
+
+      status:
+        payload.status,
+
+      creativeLink:
+        payload.creativeLink,
+
+      publishedLink:
+        payload.publishedLink,
+
+      remarks:
+        payload.remarks,
+
+      lastUpdated:
+        new Date()
+          .toISOString()
+          .slice(0, 10),
+    });
 
   } catch (error) {
+
     console.error(
       "Update content error:",
       error
@@ -260,19 +494,103 @@ export async function deleteContent(
   id,
   item = null
 ) {
-  if (!id) {
+
+  let resolvedId =
+    id ||
+    item?.id ||
+    item?.ID ||
+    item?.contentId ||
+    item?.contentID ||
+    "";
+
+
+  /*
+   * If ID is missing, try to resolve it
+   * from the existing Sheet record.
+   */
+
+  if (!resolvedId && item) {
+
+    try {
+
+      const items =
+        await getContent();
+
+      const match =
+        items.find(
+          (contentItem) =>
+
+            String(
+              contentItem.content || ""
+            )
+              .trim()
+              .toLowerCase() ===
+            String(
+              item.content || ""
+            )
+              .trim()
+              .toLowerCase() &&
+
+            String(
+              contentItem.platform || ""
+            )
+              .trim()
+              .toLowerCase() ===
+            String(
+              item.platform || ""
+            )
+              .trim()
+              .toLowerCase() &&
+
+            String(
+              contentItem.type || ""
+            )
+              .trim()
+              .toLowerCase() ===
+            String(
+              item.type || ""
+            )
+              .trim()
+              .toLowerCase() &&
+
+            String(
+              contentItem.plannedDate || ""
+            )
+              .trim() ===
+            String(
+              item.plannedDate || ""
+            )
+              .trim()
+        );
+
+
+      if (match?.id) {
+        resolvedId = match.id;
+      }
+
+    } catch (error) {
+
+      console.warn(
+        "Could not resolve delete ID:",
+        error
+      );
+    }
+  }
+
+
+  if (!resolvedId) {
     throw new Error(
       "Content ID is required"
     );
   }
 
+
   const payload = {
+
     action: "delete",
 
-    id,
+    id: resolvedId,
 
-    // These fields help the Apps Script fallback
-    // for older records.
     content:
       item?.content ?? "",
 
@@ -298,75 +616,105 @@ export async function deleteContent(
       item?.remarks ?? "",
   };
 
+
   try {
-    // Delete from Google Sheet
+
     await postMutation(payload);
 
     /*
-     * Verify deletion with one fresh GET.
+     * Give Apps Script a little time.
      */
-    const items = await getContent();
 
-    // If ID no longer exists -> successfully deleted
-    const stillExists = items.some(
-      (contentItem) =>
-        contentItem.id === id
-    );
+    await wait(300);
+
+
+    /*
+     * Verify deletion.
+     */
+
+    const items =
+      await getContent();
+
+
+    const stillExists =
+      items.some(
+        (contentItem) =>
+          String(contentItem.id).trim() ===
+          String(resolvedId).trim()
+      );
+
 
     if (!stillExists) {
       return true;
     }
 
+
     /*
-     * Safety fallback for old records.
-     *
-     * If the exact frontend ID was not removed but
-     * there is no longer a matching old record,
-     * consider deletion successful.
+     * Fallback for old records.
      */
+
     if (item) {
+
       const matchingOldItem =
         items.find(
           (contentItem) =>
+
             String(
               contentItem.content || ""
-            ).trim() ===
-              String(
-                item.content || ""
-              ).trim() &&
+            )
+              .trim()
+              .toLowerCase() ===
+            String(
+              item.content || ""
+            )
+              .trim()
+              .toLowerCase() &&
 
             String(
               contentItem.platform || ""
-            ).trim() ===
-              String(
-                item.platform || ""
-              ).trim() &&
+            )
+              .trim()
+              .toLowerCase() ===
+            String(
+              item.platform || ""
+            )
+              .trim()
+              .toLowerCase() &&
 
             String(
               contentItem.type || ""
-            ).trim() ===
-              String(
-                item.type || ""
-              ).trim() &&
+            )
+              .trim()
+              .toLowerCase() ===
+            String(
+              item.type || ""
+            )
+              .trim()
+              .toLowerCase() &&
 
             String(
               contentItem.plannedDate || ""
-            ).trim() ===
-              String(
-                item.plannedDate || ""
-              ).trim()
+            )
+              .trim() ===
+            String(
+              item.plannedDate || ""
+            )
+              .trim()
         );
+
 
       if (!matchingOldItem) {
         return true;
       }
     }
 
+
     throw new Error(
       "Content still exists in Google Sheet"
     );
 
   } catch (error) {
+
     console.error(
       "Delete content error:",
       error
@@ -384,18 +732,13 @@ export async function deleteContent(
 // GOOGLE APPS SCRIPT POST HELPER
 // =====================================================
 
-async function postMutation(
-  payload
-) {
-  const response = await fetch(
+async function postMutation(payload) {
+
+  return fetch(
     API_BASE_URL,
     {
       method: "POST",
 
-      /*
-       * Required for Google Apps Script
-       * cross-origin POST.
-       */
       mode: "no-cors",
 
       redirect: "follow",
@@ -407,13 +750,23 @@ async function postMutation(
           "text/plain;charset=utf-8",
       },
 
-      body: JSON.stringify(
-        payload
-      ),
+      body:
+        JSON.stringify(payload),
     }
   );
+}
 
-  return response;
+
+// =====================================================
+// SMALL WAIT HELPER
+// =====================================================
+
+function wait(ms) {
+
+  return new Promise(
+    (resolve) =>
+      setTimeout(resolve, ms)
+  );
 }
 
 
@@ -422,8 +775,10 @@ async function postMutation(
 // =====================================================
 
 export async function getDashboard() {
+
   const list =
     await getContent();
+
 
   const active =
     list.filter(
@@ -431,6 +786,7 @@ export async function getDashboard() {
         effectiveStatus(item) !==
         "Cancelled"
     );
+
 
   const count =
     (status) =>
@@ -440,7 +796,9 @@ export async function getDashboard() {
           status
       ).length;
 
+
   const metrics = {
+
     total:
       active.length,
 
@@ -459,6 +817,7 @@ export async function getDashboard() {
       count("Delayed"),
   };
 
+
   const upcoming =
     sortByPlannedDate(
       active.filter(
@@ -472,6 +831,7 @@ export async function getDashboard() {
       )
     );
 
+
   const delayed =
     sortByPlannedDate(
       active.filter(
@@ -481,7 +841,9 @@ export async function getDashboard() {
       )
     );
 
+
   return {
+
     metrics,
 
     upcoming,
@@ -499,6 +861,7 @@ export async function getDashboard() {
 // =====================================================
 
 export async function getWeeklyPlan() {
+
   const list =
     (
       await getContent()
@@ -508,30 +871,37 @@ export async function getWeeklyPlan() {
         "Cancelled"
     );
 
+
   const start =
     today();
+
 
   const days =
     Array.from(
       { length: 7 },
       (_, index) => {
+
         const date =
           addDays(
             start,
             index
           );
 
+
         return {
+
           date:
             toISODate(date),
 
           items:
             list.filter(
               (item) => {
+
                 const planned =
                   parseDate(
                     item.plannedDate
                   );
+
 
                 return (
                   planned &&
@@ -546,6 +916,7 @@ export async function getWeeklyPlan() {
       }
     );
 
+
   return days;
 }
 
@@ -555,6 +926,7 @@ export async function getWeeklyPlan() {
 // =====================================================
 
 export async function getCurrentUser() {
+
   return {
     ...CURRENT_USER,
   };
