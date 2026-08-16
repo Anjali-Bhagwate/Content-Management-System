@@ -2,16 +2,13 @@ import { useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
-  Instagram,
+  CalendarDays,
+  Sparkles,
 } from "lucide-react";
-
-import StatusBadge from "@/components/StatusBadge";
 
 import {
   MONTHS,
   addDays,
-  effectiveStatus,
   isSameDay,
   parseDate,
   today,
@@ -30,18 +27,8 @@ const WEEKDAYS = [
   "Sunday",
 ];
 
-const DOT = {
-  Pending: "bg-status-pending",
-  "In Progress": "bg-status-progress",
-  "For Approval": "bg-status-approval",
-  Approved: "bg-status-approved",
-  Done: "bg-status-done",
-  Delayed: "bg-status-delayed",
-  Cancelled: "bg-status-cancelled",
-};
-
 /* =========================================================
-   START OF WEEK - MONDAY
+   START OF WEEK
 ========================================================= */
 
 function startOfWeek(date) {
@@ -86,126 +73,191 @@ function getInstagramEmbedUrl(item) {
 }
 
 /* =========================================================
-   CONTENT PREVIEW CARD
+   CLEAN CONTENT PREVIEW CARD
 ========================================================= */
 
 function ContentPreviewCard({ item, onOpen }) {
-  const status = effectiveStatus(item);
+  const instagramEmbed = getInstagramEmbedUrl(item);
 
-  const instagramEmbed =
-    getInstagramEmbedUrl(item);
-
-  const isInstagram =
-    item.platform?.toLowerCase() === "instagram";
+  const isPublished = Boolean(item.publishedLink);
 
   return (
-    <div
-      className={cn(
-        "group overflow-hidden rounded-xl border border-border bg-background shadow-sm transition-all",
-        "hover:-translate-y-0.5 hover:shadow-md"
-      )}
+    <article
+      className="
+        group
+        overflow-hidden
+        rounded-2xl
+        border
+        border-border
+        bg-surface
+        shadow-sm
+        transition-all
+        duration-200
+        hover:-translate-y-0.5
+        hover:shadow-md
+      "
     >
-      {/* CARD HEADER */}
-
-      <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <div className="flex items-center gap-2">
-          {isInstagram ? (
-            <>
-              <Instagram className="size-4 text-pink-500" />
-
-              <span className="text-[11px] font-medium text-muted-foreground">
-                Instagram Preview
-              </span>
-            </>
-          ) : (
-            <span className="text-[11px] font-medium text-muted-foreground">
-              Content Preview
-            </span>
-          )}
-        </div>
-
-        {isInstagram && (
-          <Instagram className="size-4 text-pink-500" />
-        )}
-      </div>
-
-      {/* PREVIEW AREA */}
-
-      <div className="relative bg-muted/30">
-        {instagramEmbed ? (
-          <div className="aspect-[4/5] overflow-hidden">
-            <iframe
-              src={instagramEmbed}
-              title={`Instagram preview - ${item.content}`}
-              className="h-full w-full border-0"
-              loading="lazy"
-              allowTransparency="true"
-            />
-          </div>
-        ) : (
-          <div className="flex aspect-[4/5] items-center justify-center px-5 text-center">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">
-                Content Preview
-              </p>
-
-              {item.publishedLink ? (
-                <a
-                  href={item.publishedLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(event) =>
-                    event.stopPropagation()
-                  }
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                >
-                  View published post
-
-                  <ExternalLink className="size-3" />
-                </a>
-              ) : (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Not published
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* CONTENT DETAILS */}
+      {/* =====================================================
+          PREVIEW
+      ===================================================== */}
 
       <button
         type="button"
         onClick={() => onOpen(item.id)}
-        className="w-full text-left"
+        aria-label={`Open ${item.content}`}
+        className="block w-full text-left"
       >
-        <div className="p-3">
-          <p className="line-clamp-2 text-sm font-semibold leading-snug">
-            {item.content}
-          </p>
+        <div
+          className="
+            relative
+            h-[250px]
+            w-full
+            overflow-hidden
+            bg-muted/20
+          "
+        >
+          {instagramEmbed ? (
+            /*
+              Instagram embed is cropped so that the card
+              focuses mainly on the actual content preview.
+            */
+            <div className="absolute inset-0 overflow-hidden bg-white">
+              <iframe
+                src={instagramEmbed}
+                title={`Preview of ${item.content}`}
+                loading="lazy"
+                scrolling="no"
+                className="
+                  absolute
+                  left-1/2
+                  top-1/2
+                  block
+                  h-[520px]
+                  w-[110%]
+                  -translate-x-1/2
+                  -translate-y-[43%]
+                  scale-[0.94]
+                  border-0
+                "
+              />
+            </div>
+          ) : (
+            /* No preview available */
+            <div
+              className="
+                flex
+                h-full
+                w-full
+                items-center
+                justify-center
+                bg-gradient-to-br
+                from-primary-soft/40
+                via-surface
+                to-muted/30
+              "
+            >
+              <div className="flex flex-col items-center justify-center text-center">
+                <div
+                  className="
+                    grid
+                    size-11
+                    place-items-center
+                    rounded-2xl
+                    bg-primary-soft
+                    text-primary
+                  "
+                >
+                  <Sparkles className="size-5" />
+                </div>
 
-          <p className="mt-1 text-xs text-muted-foreground">
-            {item.platform || "Platform"} ·{" "}
+                <p className="mt-3 text-xs font-medium text-muted-foreground">
+                  Content preview
+                </p>
+
+                <p className="mt-1 text-[11px] text-muted-foreground/70">
+                  Preview not available
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* =====================================================
+            CONTENT DETAILS
+        ===================================================== */}
+
+        <div className="p-3.5">
+
+          {/* TITLE */}
+
+          <h3
+            className="
+              line-clamp-2
+              min-h-[40px]
+              text-sm
+              font-semibold
+              leading-5
+              text-foreground
+            "
+          >
+            {item.content}
+          </h3>
+
+          {/* PLATFORM + TYPE */}
+
+          <p
+            className="
+              mt-1.5
+              truncate
+              text-[11px]
+              text-muted-foreground
+            "
+          >
+            {item.platform || "Platform"}
+            <span className="mx-1.5 text-border-strong">
+              •
+            </span>
             {item.type || "Content"}
           </p>
 
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <StatusBadge status={status} />
+          {/* =================================================
+              PUBLICATION STATUS
+          ================================================= */}
 
-            {item.publishedLink ? (
-              <span className="text-[11px] font-medium text-green-600">
+          <div className="mt-3">
+            {isPublished ? (
+              <span
+                className="
+                  inline-flex
+                  items-center
+                  gap-1.5
+                  text-[11px]
+                  font-medium
+                  text-status-done
+                "
+              >
+                <span className="size-1.5 rounded-full bg-status-done" />
                 Published
               </span>
             ) : (
-              <span className="text-[11px] text-muted-foreground">
-                Planned
+              <span
+                className="
+                  inline-flex
+                  items-center
+                  gap-1.5
+                  text-[11px]
+                  font-medium
+                  text-muted-foreground
+                "
+              >
+                <span className="size-1.5 rounded-full bg-muted-foreground/40" />
+                Not published yet
               </span>
             )}
           </div>
         </div>
       </button>
-    </div>
+    </article>
   );
 }
 
@@ -231,22 +283,16 @@ export default function Calendar({ items }) {
   const [weekStart, setWeekStart] =
     useState(startOfWeek(now));
 
-  /* =======================================================
-     TODAY FOCUS
-  ======================================================= */
-
   const [todayFocus, setTodayFocus] =
     useState(false);
 
   /* =======================================================
-     GET ITEMS FOR DATE
+     ITEMS FOR DATE
   ======================================================= */
 
   const itemsOn = (date) => {
     return items.filter((item) => {
-      const planned = parseDate(
-        item.plannedDate
-      );
+      const planned = parseDate(item.plannedDate);
 
       return (
         planned &&
@@ -266,16 +312,12 @@ export default function Calendar({ items }) {
       1
     );
 
-    const gridStart =
-      startOfWeek(first);
+    const gridStart = startOfWeek(first);
 
     return Array.from(
       { length: 42 },
       (_, index) =>
-        addDays(
-          gridStart,
-          index
-        )
+        addDays(gridStart, index)
     );
   }, [cursor]);
 
@@ -287,15 +329,12 @@ export default function Calendar({ items }) {
     return Array.from(
       { length: 7 },
       (_, index) =>
-        addDays(
-          weekStart,
-          index
-        )
+        addDays(weekStart, index)
     );
   }, [weekStart]);
 
   /* =======================================================
-     PREVIOUS / NEXT
+     NAVIGATION
   ======================================================= */
 
   const step = (direction) => {
@@ -322,7 +361,7 @@ export default function Calendar({ items }) {
   };
 
   /* =======================================================
-     TODAY FOCUS
+     TODAY
   ======================================================= */
 
   const goToday = () => {
@@ -363,7 +402,7 @@ export default function Calendar({ items }) {
         } ${weekStart.getFullYear()}`;
 
   /* =======================================================
-     TODAY FOCUS DAYS
+     DISPLAY DAYS
   ======================================================= */
 
   const displayWeekDays =
@@ -372,18 +411,29 @@ export default function Calendar({ items }) {
       : weekDays;
 
   /* =======================================================
-     UI
+     RENDER
   ======================================================= */
 
   return (
     <div className="panel overflow-hidden">
 
       {/* =====================================================
-          HEADER
+          CALENDAR HEADER
       ===================================================== */}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-
+      <div
+        className="
+          flex
+          flex-wrap
+          items-center
+          justify-between
+          gap-3
+          border-b
+          border-border
+          px-5
+          py-4
+        "
+      >
         <div className="flex items-center gap-2">
 
           {/* PREVIOUS */}
@@ -392,7 +442,19 @@ export default function Calendar({ items }) {
             type="button"
             onClick={() => step(-1)}
             aria-label="Previous"
-            className="grid size-9 place-items-center rounded-lg border border-input text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="
+              grid
+              size-9
+              place-items-center
+              rounded-lg
+              border
+              border-input
+              text-muted-foreground
+              transition-all
+              hover:bg-muted
+              hover:text-foreground
+              active:scale-95
+            "
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -403,44 +465,67 @@ export default function Calendar({ items }) {
             type="button"
             onClick={() => step(1)}
             aria-label="Next"
-            className="grid size-9 place-items-center rounded-lg border border-input text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="
+              grid
+              size-9
+              place-items-center
+              rounded-lg
+              border
+              border-input
+              text-muted-foreground
+              transition-all
+              hover:bg-muted
+              hover:text-foreground
+              active:scale-95
+            "
           >
             <ChevronRight className="size-4" />
           </button>
 
-          {/* TODAY FOCUS */}
+          {/* TODAY */}
 
           <button
             type="button"
             onClick={goToday}
             aria-label="Focus on today"
             className={cn(
-              "h-9 rounded-lg border px-3 text-sm font-medium transition-colors",
+              `
+                inline-flex
+                h-9
+                items-center
+                gap-1.5
+                rounded-lg
+                border
+                px-3
+                text-sm
+                font-medium
+                transition-all
+              `,
               todayFocus
                 ? "border-primary bg-primary-soft text-primary"
-                : "border-input hover:bg-muted"
+                : "border-input text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            ⦿ Today Focus
+            <CalendarDays className="size-3.5" />
+            Today
           </button>
 
-          {/* LABEL */}
+          {/* DATE */}
 
           <p className="ml-2 text-sm font-semibold tracking-tight">
             {todayFocus
               ? `${now.getDate()} ${
-                  MONTHS[
-                    now.getMonth()
-                  ]
+                  MONTHS[now.getMonth()]
                 } ${now.getFullYear()}`
               : label}
           </p>
-
         </div>
 
-        {/* VIEW */}
+        {/* =================================================
+            VIEW SWITCHER
+        ================================================= */}
 
-        <div className="flex rounded-lg border border-input p-0.5">
+        <div className="flex rounded-xl border border-input bg-muted/30 p-1">
 
           {["month", "week"].map(
             (option) => (
@@ -452,9 +537,17 @@ export default function Calendar({ items }) {
                   setTodayFocus(false);
                 }}
                 className={cn(
-                  "h-8 rounded-md px-3 text-sm font-medium capitalize transition-colors",
+                  `
+                    h-8
+                    rounded-lg
+                    px-3.5
+                    text-sm
+                    font-medium
+                    capitalize
+                    transition-all
+                  `,
                   view === option
-                    ? "bg-primary-soft text-accent-foreground"
+                    ? "bg-surface text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -464,9 +557,7 @@ export default function Calendar({ items }) {
               </button>
             )
           )}
-
         </div>
-
       </div>
 
       {/* =====================================================
@@ -479,21 +570,28 @@ export default function Calendar({ items }) {
 
           <div className="min-w-[900px]">
 
-            {/* WEEKDAY HEADER */}
+            {/* WEEKDAYS */}
 
-            <div className="grid grid-cols-7 border-b border-border bg-muted/50">
+            <div className="grid grid-cols-7 border-b border-border bg-muted/40">
 
               {WEEKDAYS.map(
                 (day) => (
                   <div
                     key={day}
-                    className="px-3 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+                    className="
+                      px-3
+                      py-2.5
+                      text-[11px]
+                      font-semibold
+                      uppercase
+                      tracking-wider
+                      text-muted-foreground
+                    "
                   >
                     {day.slice(0, 3)}
                   </div>
                 )
               )}
-
             </div>
 
             {/* MONTH GRID */}
@@ -502,7 +600,6 @@ export default function Calendar({ items }) {
 
               {monthDays.map(
                 (date) => {
-
                   const dayItems =
                     itemsOn(date);
 
@@ -514,7 +611,13 @@ export default function Calendar({ items }) {
                     <div
                       key={date.toISOString()}
                       className={cn(
-                        "min-h-[150px] border-r border-b border-border p-2",
+                        `
+                          min-h-[150px]
+                          border-r
+                          border-b
+                          border-border
+                          p-2.5
+                        `,
                         !inMonth &&
                           "bg-muted/30"
                       )}
@@ -524,12 +627,19 @@ export default function Calendar({ items }) {
 
                       <span
                         className={cn(
-                          "inline-grid size-6 place-items-center rounded-full text-xs font-medium",
+                          `
+                            inline-grid
+                            size-7
+                            place-items-center
+                            rounded-full
+                            text-xs
+                            font-medium
+                          `,
                           isSameDay(
                             date,
                             now
                           )
-                            ? "bg-primary text-primary-foreground"
+                            ? "bg-primary text-primary-foreground shadow-sm"
                             : inMonth
                               ? "text-foreground"
                               : "text-muted-foreground"
@@ -540,7 +650,7 @@ export default function Calendar({ items }) {
 
                       {/* CONTENT */}
 
-                      <div className="mt-2 space-y-2">
+                      <div className="mt-2 space-y-1.5">
 
                         {dayItems
                           .slice(0, 3)
@@ -554,52 +664,57 @@ export default function Calendar({ items }) {
                                     item.id
                                   )
                                 }
-                                className="flex w-full items-start gap-1.5 rounded-md px-1.5 py-1 text-left text-xs transition-colors hover:bg-muted"
+                                className="
+                                  flex
+                                  w-full
+                                  items-start
+                                  gap-1.5
+                                  rounded-lg
+                                  px-2
+                                  py-1.5
+                                  text-left
+                                  text-xs
+                                  transition-colors
+                                  hover:bg-muted
+                                  focus-visible:outline-none
+                                  focus-visible:ring-2
+                                  focus-visible:ring-ring
+                                "
                               >
-
                                 <span
-                                  className={cn(
-                                    "mt-1 size-1.5 shrink-0 rounded-full",
-                                    DOT[
-                                      effectiveStatus(
-                                        item
-                                      )
-                                    ]
-                                  )}
+                                  className="
+                                    mt-1.5
+                                    size-1.5
+                                    shrink-0
+                                    rounded-full
+                                    bg-primary
+                                  "
                                 />
 
                                 <span className="line-clamp-2 leading-snug">
                                   {item.content}
                                 </span>
-
                               </button>
                             )
                           )}
 
                         {dayItems.length > 3 && (
-                          <p className="px-1.5 text-[11px] text-muted-foreground">
-                            +
-                            {dayItems.length - 3}{" "}
-                            more
+                          <p className="px-2 text-[11px] font-medium text-muted-foreground">
+                            +{dayItems.length - 3} more
                           </p>
                         )}
-
                       </div>
-
                     </div>
                   );
                 }
               )}
-
             </div>
-
           </div>
-
         </div>
       ) : (
 
         /* =====================================================
-           7 DAYS / TODAY FOCUS VIEW
+           7 DAYS / TODAY FOCUS
         ===================================================== */
 
         <div className="overflow-x-auto">
@@ -629,9 +744,14 @@ export default function Calendar({ items }) {
                   <div
                     key={date.toISOString()}
                     className={cn(
-                      "min-h-[620px] border-r border-border p-3",
+                      `
+                        min-h-[620px]
+                        border-r
+                        border-border
+                        p-3
+                      `,
                       isToday &&
-                        "bg-primary-soft/20"
+                        "bg-primary-soft/10"
                     )}
                   >
 
@@ -642,9 +762,8 @@ export default function Calendar({ items }) {
                       <p className="text-xs font-medium text-muted-foreground">
                         {
                           WEEKDAYS[
-                            (date.getDay() +
-                              6) %
-                              7
+                            (date.getDay() + 6) %
+                            7
                           ]
                         }
                       </p>
@@ -662,23 +781,45 @@ export default function Calendar({ items }) {
                             ].slice(0, 3)
                           }
                         </span>
-
                       </div>
 
                       {isToday && (
-                        <span className="mt-2 inline-flex rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-primary-foreground">
+                        <span
+                          className="
+                            mt-2
+                            inline-flex
+                            rounded-full
+                            bg-primary
+                            px-2.5
+                            py-1
+                            text-[10px]
+                            font-semibold
+                            text-primary-foreground
+                          "
+                        >
                           TODAY
                         </span>
                       )}
-
                     </div>
 
-                    {/* CONTENT AREA */}
+                    {/* CONTENT */}
 
                     <div className="space-y-3">
 
                       {dayItems.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+                        <div
+                          className="
+                            rounded-xl
+                            border
+                            border-dashed
+                            border-border
+                            bg-muted/20
+                            p-6
+                            text-center
+                            text-xs
+                            text-muted-foreground
+                          "
+                        >
                           No content planned
                         </div>
                       ) : (
@@ -692,19 +833,14 @@ export default function Calendar({ items }) {
                           )
                         )
                       )}
-
                     </div>
-
                   </div>
                 );
               }
             )}
-
           </div>
-
         </div>
       )}
-
     </div>
   );
 }
