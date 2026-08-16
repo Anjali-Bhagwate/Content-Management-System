@@ -105,9 +105,7 @@ function ContentPreviewCard({ item, onOpen }) {
         "hover:-translate-y-0.5 hover:shadow-md"
       )}
     >
-      {/* =====================================================
-          CARD HEADER
-      ===================================================== */}
+      {/* CARD HEADER */}
 
       <div className="flex items-center justify-between border-b border-border px-3 py-2">
         <div className="flex items-center gap-2">
@@ -131,9 +129,7 @@ function ContentPreviewCard({ item, onOpen }) {
         )}
       </div>
 
-      {/* =====================================================
-          PREVIEW AREA
-      ===================================================== */}
+      {/* PREVIEW AREA */}
 
       <div className="relative bg-muted/30">
         {instagramEmbed ? (
@@ -177,9 +173,7 @@ function ContentPreviewCard({ item, onOpen }) {
         )}
       </div>
 
-      {/* =====================================================
-          CONTENT DETAILS
-      ===================================================== */}
+      {/* CONTENT DETAILS */}
 
       <button
         type="button"
@@ -328,7 +322,7 @@ export default function Calendar({ items }) {
   };
 
   /* =======================================================
-     TODAY
+     TODAY FOCUS
   ======================================================= */
 
   const goToday = () => {
@@ -414,25 +408,12 @@ export default function Calendar({ items }) {
             <ChevronRight className="size-4" />
           </button>
 
-          {/* TODAY */}
-
-          <button
-            type="button"
-            onClick={goToday}
-            className="h-9 rounded-lg border border-input px-3 text-sm font-medium transition-colors hover:bg-muted"
-          >
-            Today
-          </button>
-
           {/* TODAY FOCUS */}
 
           <button
             type="button"
-            onClick={() =>
-              setTodayFocus(
-                (prev) => !prev
-              )
-            }
+            onClick={goToday}
+            aria-label="Focus on today"
             className={cn(
               "h-9 rounded-lg border px-3 text-sm font-medium transition-colors",
               todayFocus

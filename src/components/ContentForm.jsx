@@ -12,6 +12,8 @@ import {
   Info,
 } from "lucide-react";
 
+import SmartSelect from "@/components/SmartSelect";
+
 import {
   CONTENT_TYPES,
   PLATFORMS,
@@ -52,7 +54,10 @@ function getUrlDomain(value) {
   if (!value) return "";
 
   try {
-    return new URL(value).hostname.replace(/^www\./, "");
+    return new URL(value).hostname.replace(
+      /^www\./,
+      "",
+    );
   } catch {
     return "";
   }
@@ -139,9 +144,7 @@ function LinkPreview({ value, type }) {
 
   return (
     <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-[#DCD9F5] bg-[#F7F6FF] px-3.5 py-3">
-
       <div className="flex min-w-0 items-center gap-3">
-
         <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-[#6558D8] shadow-sm">
           {type === "published" ? (
             <Send className="size-4" />
@@ -151,7 +154,6 @@ function LinkPreview({ value, type }) {
         </div>
 
         <div className="min-w-0">
-
           <div className="flex items-center gap-1.5">
             <CheckCircle2 className="size-3.5 text-emerald-500" />
 
@@ -163,9 +165,7 @@ function LinkPreview({ value, type }) {
           <p className="mt-0.5 truncate text-[11px] text-[#77778A]">
             {domain}
           </p>
-
         </div>
-
       </div>
 
       <a
@@ -177,7 +177,6 @@ function LinkPreview({ value, type }) {
         Open
         <ExternalLink className="size-3" />
       </a>
-
     </div>
   );
 }
@@ -220,6 +219,18 @@ export default function ContentForm({
     }));
   };
 
+  const setSelectValue = (key, value) => {
+    setValues((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [key]: undefined,
+    }));
+  };
+
   /* =======================================================
      DATE CHECK
   ======================================================= */
@@ -228,7 +239,7 @@ export default function ContentForm({
     if (!values.plannedDate) return false;
 
     const selected = new Date(
-      `${values.plannedDate}T00:00:00`
+      `${values.plannedDate}T00:00:00`,
     );
 
     const current = new Date();
@@ -344,6 +355,31 @@ export default function ContentForm({
   const pastDate = isPastDate();
 
   /* =======================================================
+     DROPDOWN OPTIONS
+  ======================================================= */
+
+  const platformOptions = PLATFORMS.map(
+    (option) => ({
+      value: option,
+      label: option,
+    }),
+  );
+
+  const typeOptions = CONTENT_TYPES.map(
+    (option) => ({
+      value: option,
+      label: option,
+    }),
+  );
+
+  const statusOptions = STATUSES.map(
+    (option) => ({
+      value: option,
+      label: option,
+    }),
+  );
+
+  /* =======================================================
      UI
   ======================================================= */
 
@@ -353,17 +389,13 @@ export default function ContentForm({
       noValidate
       className="overflow-hidden rounded-2xl border border-[#E5E3F0] bg-[#F8F7FC] shadow-[0_8px_30px_rgba(48,43,91,0.06)]"
     >
-
       {/* =====================================================
           TOP HEADER
       ===================================================== */}
 
       <div className="border-b border-[#E7E5F0] bg-white px-6 py-6 sm:px-8">
-
         <div className="flex items-start justify-between gap-4">
-
           <div className="flex items-start gap-3">
-
             <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#6558D8] text-white shadow-lg shadow-[#6558D8]/20">
               <Sparkles className="size-5" />
             </div>
@@ -377,19 +409,16 @@ export default function ContentForm({
                 Plan, schedule and publish your next piece of content.
               </p>
             </div>
-
           </div>
 
           <div className="hidden rounded-full bg-[#EEECFF] px-3 py-1.5 text-[11px] font-semibold text-[#6558D8] sm:block">
             CONTENT PLANNER
           </div>
-
         </div>
 
         {/* Progress */}
 
         <div className="mt-6 flex items-center">
-
           <div className="flex items-center gap-2">
             <span className="grid size-6 place-items-center rounded-full bg-[#6558D8] text-[10px] font-bold text-white">
               1
@@ -423,9 +452,7 @@ export default function ContentForm({
               Publish
             </span>
           </div>
-
         </div>
-
       </div>
 
       {/* =====================================================
@@ -439,7 +466,6 @@ export default function ContentForm({
         =================================================== */}
 
         <div className="rounded-2xl border border-[#E6E4EF] bg-white p-5">
-
           <SectionHeader
             icon={FileText}
             title="Content Details"
@@ -447,6 +473,8 @@ export default function ContentForm({
           />
 
           <div className="grid gap-5 sm:grid-cols-2">
+
+            {/* CONTENT TITLE */}
 
             <FormField
               label="Content Title"
@@ -463,54 +491,50 @@ export default function ContentForm({
               />
             </FormField>
 
+            {/* PLATFORM */}
+
             <FormField
               label="Platform"
               htmlFor="platform"
               error={errors.platform}
             >
-              <select
-                id="platform"
-                className={inputClass}
+              <SmartSelect
                 value={values.platform}
-                onChange={set("platform")}
-              >
-                <option value="">
-                  Select platform
-                </option>
-
-                {PLATFORMS.map((option) => (
-                  <option key={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) =>
+                  setSelectValue(
+                    "platform",
+                    value,
+                  )
+                }
+                type="platform"
+                placeholder="Select platform"
+                options={platformOptions}
+                error={Boolean(errors.platform)}
+              />
             </FormField>
+
+            {/* CONTENT TYPE */}
 
             <FormField
               label="Content Type"
               htmlFor="type"
               error={errors.type}
             >
-              <select
-                id="type"
-                className={inputClass}
+              <SmartSelect
                 value={values.type}
-                onChange={set("type")}
-              >
-                <option value="">
-                  Select type
-                </option>
-
-                {CONTENT_TYPES.map((option) => (
-                  <option key={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) =>
+                  setSelectValue(
+                    "type",
+                    value,
+                  )
+                }
+                type="type"
+                placeholder="Select type"
+                options={typeOptions}
+                error={Boolean(errors.type)}
+              />
             </FormField>
-
           </div>
-
         </div>
 
         {/* ===================================================
@@ -518,7 +542,6 @@ export default function ContentForm({
         =================================================== */}
 
         <div className="rounded-2xl border border-[#E6E4EF] bg-white p-5">
-
           <SectionHeader
             icon={CalendarDays}
             title="Schedule & Status"
@@ -535,7 +558,6 @@ export default function ContentForm({
               error={errors.plannedDate}
             >
               <div className="relative">
-
                 <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8B89A3]" />
 
                 <input
@@ -545,14 +567,12 @@ export default function ContentForm({
                   value={values.plannedDate}
                   onChange={set("plannedDate")}
                 />
-
               </div>
 
               {/* SMART DATE WARNING */}
 
               {pastDate && (
                 <div className="mt-2 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
-
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
 
                   <div>
@@ -564,10 +584,8 @@ export default function ContentForm({
                       This content is being scheduled for a past date. Consider selecting a future publishing date.
                     </p>
                   </div>
-
                 </div>
               )}
-
             </FormField>
 
             {/* STATUS */}
@@ -577,18 +595,19 @@ export default function ContentForm({
               htmlFor="status"
               error={errors.status}
             >
-              <select
-                id="status"
-                className={inputClass}
+              <SmartSelect
                 value={values.status}
-                onChange={set("status")}
-              >
-                {STATUSES.map((option) => (
-                  <option key={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) =>
+                  setSelectValue(
+                    "status",
+                    value,
+                  )
+                }
+                type="status"
+                placeholder="Select status"
+                options={statusOptions}
+                error={Boolean(errors.status)}
+              />
 
               {/* STATUS SMART SUGGESTION */}
 
@@ -601,7 +620,6 @@ export default function ContentForm({
                       : "border-blue-200 bg-blue-50"
                   }`}
                 >
-
                   {statusSuggestion.type ===
                   "warning" ? (
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
@@ -619,14 +637,10 @@ export default function ContentForm({
                   >
                     {statusSuggestion.message}
                   </p>
-
                 </div>
               )}
-
             </FormField>
-
           </div>
-
         </div>
 
         {/* ===================================================
@@ -634,7 +648,6 @@ export default function ContentForm({
         =================================================== */}
 
         <div className="rounded-2xl border border-[#E6E4EF] bg-white p-5">
-
           <SectionHeader
             icon={Link2}
             title="Publishing"
@@ -652,7 +665,6 @@ export default function ContentForm({
               hint="Optional — link to the design file."
             >
               <div className="relative">
-
                 <Link2 className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8B89A3]" />
 
                 <input
@@ -662,16 +674,12 @@ export default function ContentForm({
                   value={values.creativeLink}
                   onChange={set("creativeLink")}
                 />
-
               </div>
-
-              {/* CREATIVE LINK PREVIEW */}
 
               <LinkPreview
                 value={values.creativeLink}
                 type="creative"
               />
-
             </FormField>
 
             {/* PUBLISHED LINK */}
@@ -683,7 +691,6 @@ export default function ContentForm({
               hint="Optional — add once the post is live."
             >
               <div className="relative">
-
                 <Send className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8B89A3]" />
 
                 <input
@@ -693,20 +700,14 @@ export default function ContentForm({
                   value={values.publishedLink}
                   onChange={set("publishedLink")}
                 />
-
               </div>
-
-              {/* PUBLISHED LINK PREVIEW */}
 
               <LinkPreview
                 value={values.publishedLink}
                 type="published"
               />
-
             </FormField>
-
           </div>
-
         </div>
 
         {/* ===================================================
@@ -714,13 +715,11 @@ export default function ContentForm({
         =================================================== */}
 
         <div className="rounded-2xl border border-[#E6E4EF] bg-white p-5">
-
           <FormField
             label="Team Remarks"
             htmlFor="remarks"
             hint="Add any notes, instructions or context for your team."
           >
-
             <textarea
               id="remarks"
               rows={4}
@@ -729,11 +728,8 @@ export default function ContentForm({
               value={values.remarks}
               onChange={set("remarks")}
             />
-
           </FormField>
-
         </div>
-
       </div>
 
       {/* =====================================================
@@ -741,7 +737,6 @@ export default function ContentForm({
       ===================================================== */}
 
       <div className="flex flex-col-reverse gap-3 border-t border-[#E7E5F0] bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
-
         <button
           type="button"
           onClick={onCancel}
@@ -755,7 +750,6 @@ export default function ContentForm({
           disabled={submitting}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#6558D8] px-7 text-sm font-semibold text-white shadow-lg shadow-[#6558D8]/20 transition-all hover:bg-[#574BCB] hover:shadow-xl hover:shadow-[#6558D8]/25 disabled:cursor-not-allowed disabled:opacity-60"
         >
-
           {submitting ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
@@ -765,11 +759,8 @@ export default function ContentForm({
           {submitting
             ? "Creating..."
             : "Create Content"}
-
         </button>
-
       </div>
-
     </form>
   );
 }

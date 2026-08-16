@@ -4,136 +4,528 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* =========================================================
+   CONTENT MANAGER — PREMIUM DESIGN SYSTEM
+   ========================================================= */
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-surface: var(--surface);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+
   --color-input: var(--input);
   --color-ring: var(--ring);
+
   --color-status-pending: var(--status-pending);
   --color-status-pending-bg: var(--status-pending-bg);
+
   --color-status-progress: var(--status-progress);
   --color-status-progress-bg: var(--status-progress-bg);
+
   --color-status-approval: var(--status-approval);
   --color-status-approval-bg: var(--status-approval-bg);
+
   --color-status-approved: var(--status-approved);
   --color-status-approved-bg: var(--status-approved-bg);
+
   --color-status-done: var(--status-done);
   --color-status-done-bg: var(--status-done-bg);
+
   --color-status-delayed: var(--status-delayed);
   --color-status-delayed-bg: var(--status-delayed-bg);
+
   --color-status-cancelled: var(--status-cancelled);
   --color-status-cancelled-bg: var(--status-cancelled-bg);
-  --font-sans: "Inter var", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --shadow-soft: 0 1px 2px oklch(0.2 0.03 265 / 0.04), 0 6px 20px -12px oklch(0.2 0.03 265 / 0.14);
-  --shadow-panel: -18px 0 48px -24px oklch(0.2 0.03 265 / 0.28);
+
+  --font-sans:
+    "Inter var",
+    "Inter",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  /* Premium shadows */
+  --shadow-soft:
+    0 1px 2px oklch(0.2 0.03 265 / 0.04),
+    0 8px 24px -14px oklch(0.25 0.04 265 / 0.18);
+
+  --shadow-panel:
+    -18px 0 48px -24px oklch(0.2 0.03 265 / 0.28);
+
+  --shadow-card:
+    0 1px 2px oklch(0.2 0.03 265 / 0.04),
+    0 8px 30px -20px oklch(0.2 0.03 265 / 0.2);
+
+  --shadow-floating:
+    0 20px 50px -24px oklch(0.2 0.04 265 / 0.28);
 }
 
+
+/* =========================================================
+   LIGHT THEME
+   ========================================================= */
+
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.988 0.002 265);
-  --foreground: oklch(0.235 0.017 264);
+  --radius: 0.75rem;
+
+  /* Page */
+  --background: oklch(0.982 0.006 265);
+  --foreground: oklch(0.22 0.018 264);
+
+  /* Surfaces */
   --surface: oklch(1 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.017 264);
+  --card-foreground: oklch(0.22 0.018 264);
+
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.017 264);
-  --primary: oklch(0.52 0.19 283);
+  --popover-foreground: oklch(0.22 0.018 264);
+
+  /* Brand — premium indigo */
+  --primary: oklch(0.52 0.19 282);
   --primary-foreground: oklch(0.99 0.002 265);
-  --primary-soft: oklch(0.955 0.02 285);
-  --secondary: oklch(0.968 0.004 265);
-  --secondary-foreground: oklch(0.3 0.02 264);
-  --muted: oklch(0.97 0.003 265);
-  --muted-foreground: oklch(0.556 0.017 264);
-  --accent: oklch(0.965 0.012 285);
-  --accent-foreground: oklch(0.42 0.16 283);
-  --destructive: oklch(0.58 0.2 25);
+
+  --primary-soft: oklch(0.955 0.025 282);
+
+  /* Secondary */
+  --secondary: oklch(0.965 0.006 265);
+  --secondary-foreground: oklch(0.30 0.02 264);
+
+  /* Muted */
+  --muted: oklch(0.958 0.004 265);
+  --muted-foreground: oklch(0.50 0.018 264);
+
+  /* Accent */
+  --accent: oklch(0.955 0.018 282);
+  --accent-foreground: oklch(0.42 0.16 282);
+
+  /* Destructive */
+  --destructive: oklch(0.56 0.20 25);
   --destructive-foreground: oklch(0.99 0.002 265);
-  --border: oklch(0.925 0.005 265);
-  --border-strong: oklch(0.88 0.007 265);
-  --input: oklch(0.915 0.006 265);
-  --ring: oklch(0.52 0.19 283);
+
+  /* Borders */
+  --border: oklch(0.91 0.007 265);
+  --border-strong: oklch(0.85 0.012 265);
+
+  /* Inputs */
+  --input: oklch(0.89 0.008 265);
+
+  /* Focus */
+  --ring: oklch(0.52 0.19 282);
+
+  /* =====================================================
+     STATUS COLORS
+     ===================================================== */
 
   --status-pending: oklch(0.55 0.13 75);
   --status-pending-bg: oklch(0.965 0.035 85);
+
   --status-progress: oklch(0.52 0.14 250);
   --status-progress-bg: oklch(0.962 0.025 250);
+
   --status-approval: oklch(0.52 0.16 300);
   --status-approval-bg: oklch(0.962 0.025 300);
-  --status-approved: oklch(0.5 0.1 195);
+
+  --status-approved: oklch(0.50 0.10 195);
   --status-approved-bg: oklch(0.96 0.025 195);
-  --status-done: oklch(0.5 0.12 155);
+
+  --status-done: oklch(0.50 0.12 155);
   --status-done-bg: oklch(0.962 0.03 158);
+
   --status-delayed: oklch(0.55 0.18 30);
   --status-delayed-bg: oklch(0.965 0.03 35);
+
   --status-cancelled: oklch(0.52 0.01 265);
   --status-cancelled-bg: oklch(0.958 0.003 265);
 }
 
+
+/* =========================================================
+   DARK THEME
+   ========================================================= */
+
 .dark {
-  --background: oklch(0.19 0.015 264);
-  --foreground: oklch(0.97 0.003 265);
-  --surface: oklch(0.23 0.017 264);
-  --card: oklch(0.23 0.017 264);
-  --card-foreground: oklch(0.97 0.003 265);
-  --popover: oklch(0.23 0.017 264);
-  --popover-foreground: oklch(0.97 0.003 265);
-  --primary: oklch(0.66 0.16 285);
-  --primary-foreground: oklch(0.18 0.015 264);
-  --primary-soft: oklch(0.3 0.05 285);
-  --secondary: oklch(0.28 0.02 264);
-  --secondary-foreground: oklch(0.96 0.003 265);
-  --muted: oklch(0.28 0.02 264);
+  --background: oklch(0.17 0.018 264);
+  --foreground: oklch(0.97 0.004 265);
+
+  --surface: oklch(0.215 0.018 264);
+  --card: oklch(0.215 0.018 264);
+  --card-foreground: oklch(0.97 0.004 265);
+
+  --popover: oklch(0.215 0.018 264);
+  --popover-foreground: oklch(0.97 0.004 265);
+
+  --primary: oklch(0.68 0.16 282);
+  --primary-foreground: oklch(0.17 0.018 264);
+
+  --primary-soft: oklch(0.29 0.055 282);
+
+  --secondary: oklch(0.265 0.02 264);
+  --secondary-foreground: oklch(0.96 0.004 265);
+
+  --muted: oklch(0.265 0.02 264);
   --muted-foreground: oklch(0.72 0.015 264);
-  --accent: oklch(0.3 0.04 285);
-  --accent-foreground: oklch(0.9 0.05 285);
+
+  --accent: oklch(0.30 0.045 282);
+  --accent-foreground: oklch(0.91 0.055 282);
+
+  --destructive: oklch(0.64 0.18 25);
+  --destructive-foreground: oklch(0.98 0.002 265);
+
   --border: oklch(1 0 0 / 10%);
-  --border-strong: oklch(1 0 0 / 16%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.66 0.16 285);
+  --border-strong: oklch(1 0 0 / 17%);
+
+  --input: oklch(1 0 0 / 14%);
+
+  --ring: oklch(0.68 0.16 282);
+
+  /* Dark status colors */
+  --status-pending: oklch(0.78 0.13 82);
+  --status-pending-bg: oklch(0.30 0.045 82);
+
+  --status-progress: oklch(0.76 0.12 250);
+  --status-progress-bg: oklch(0.28 0.045 250);
+
+  --status-approval: oklch(0.76 0.14 300);
+  --status-approval-bg: oklch(0.29 0.045 300);
+
+  --status-approved: oklch(0.72 0.10 195);
+  --status-approved-bg: oklch(0.28 0.035 195);
+
+  --status-done: oklch(0.72 0.12 155);
+  --status-done-bg: oklch(0.28 0.04 155);
+
+  --status-delayed: oklch(0.74 0.16 30);
+  --status-delayed-bg: oklch(0.30 0.045 30);
+
+  --status-cancelled: oklch(0.72 0.01 265);
+  --status-cancelled-bg: oklch(0.28 0.01 265);
 }
 
+
+/* =========================================================
+   BASE
+   ========================================================= */
+
 @layer base {
-  * {
+  *,
+  *::before,
+  *::after {
     border-color: var(--color-border);
   }
 
   html {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
+    margin: 0;
+    min-height: 100vh;
+
     background-color: var(--color-background);
     color: var(--color-foreground);
+
     font-family: var(--font-sans);
+
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted-foreground);
+    opacity: 0.72;
+  }
+
+  ::selection {
+    background: var(--color-primary-soft);
+    color: var(--color-accent-foreground);
   }
 }
 
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+/* Very clear keyboard navigation */
+:focus-visible {
+  outline: 3px solid color-mix(
+    in oklab,
+    var(--color-ring) 55%,
+    transparent
+  );
+
+  outline-offset: 2px;
+}
+
+/* Don't show the heavy outline for mouse users */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Accessible links */
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  border-radius: 5px;
+}
+
+
+/* =========================================================
+   FORM ELEMENTS
+   ========================================================= */
+
+input,
+textarea,
+select {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--color-border-strong);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-ring);
+  box-shadow:
+    0 0 0 3px color-mix(
+      in oklab,
+      var(--color-ring) 12%,
+      transparent
+    );
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+
+/* =========================================================
+   BUTTON POLISH
+   ========================================================= */
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   PANEL
+   ========================================================= */
+
 @utility panel {
   background-color: var(--color-surface);
+
   border: 1px solid var(--color-border);
+
   border-radius: var(--radius-lg);
+
   box-shadow: var(--shadow-soft);
+
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+@utility panel-hover {
+  &:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+
+/* =========================================================
+   PREMIUM CARD FEEL
+   ========================================================= */
+
+@utility premium-card {
+  background-color: var(--color-card);
+
+  border: 1px solid var(--color-border);
+
+  border-radius: var(--radius-xl);
+
+  box-shadow: var(--shadow-soft);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+@utility premium-card-hover {
+  &:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+
+/* =========================================================
+   STATUS / BADGES
+   ========================================================= */
+
+.status-badge {
+  border-radius: 999px;
+
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  line-height: 1;
+
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color:
+    color-mix(in oklab, var(--color-muted-foreground) 30%, transparent)
+    transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background:
+    color-mix(
+      in oklab,
+      var(--color-muted-foreground) 25%,
+      transparent
+    );
+
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background:
+    color-mix(
+      in oklab,
+      var(--color-muted-foreground) 40%,
+      transparent
+    );
+}
+
+
+/* =========================================================
+   DATE / NUMBER INPUT POLISH
+   ========================================================= */
+
+input[type="date"] {
+  color-scheme: light;
+}
+
+.dark input[type="date"] {
+  color-scheme: dark;
+}
+
+
+/* =========================================================
+   REDUCED MOTION — ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================================
+   MOBILE POLISH
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .panel {
+    border-radius: var(--radius-md);
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
